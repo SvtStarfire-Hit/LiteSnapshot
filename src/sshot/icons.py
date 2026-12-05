@@ -26,40 +26,25 @@ _DOT_COLORS = {
 
 
 def _fallback_app_pixmap(size: int) -> QPixmap:
+    """资产缺失时的兜底：与 make_icon.py 相同的圆角渐变 + 居中 S。"""
     pix = QPixmap(size, size)
     pix.fill(Qt.GlobalColor.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-    rect = QRectF(size * 0.04, size * 0.04, size * 0.92, size * 0.92)
+    rect = QRectF(0, 0, size, size)
     gradient = QLinearGradient(rect.topLeft(), rect.bottomRight())
-    gradient.setColorAt(0.0, QColor("#2563EB"))
-    gradient.setColorAt(1.0, QColor("#0EA5A4"))
+    gradient.setColorAt(0.0, QColor("#16A34A"))
+    gradient.setColorAt(1.0, QColor("#4ADE80"))
     p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(gradient)
     p.drawRoundedRect(rect, size * 0.22, size * 0.22)
 
-    # 取景框四角
-    p.setPen(QPen(QColor(255, 255, 255, 205), max(1.0, size * 0.035), Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    m = size * 0.17
-    arm = size * 0.13
-    for x1, y1, x2, y2 in (
-        (m, m, m + arm, m),
-        (m, m, m, m + arm),
-        (size - m, m, size - m - arm, m),
-        (size - m, m, size - m, m + arm),
-        (m, size - m, m + arm, size - m),
-        (m, size - m, m, size - m - arm),
-        (size - m, size - m, size - m - arm, size - m),
-        (size - m, size - m, size - m, size - m - arm),
-    ):
-        p.drawLine(QPointF(x1, y1), QPointF(x2, y2))
-
     font = QFont("Segoe UI")
     font.setBold(True)
-    font.setPixelSize(max(1, int(size * 0.52)))
+    font.setPixelSize(max(1, int(size * 0.68)))
     p.setFont(font)
     p.setPen(QColor("#FFFFFF"))
-    p.drawText(QRectF(0, -size * 0.015, size, size), Qt.AlignmentFlag.AlignCenter, "S")
+    p.drawText(rect, Qt.AlignmentFlag.AlignCenter, "S")
     p.end()
     return pix
 

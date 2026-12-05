@@ -151,6 +151,16 @@ effective_enabled = capture_enabled AND NOT (auto_yield AND foreign_running)
 - 开机自启写 HKCU，不需要管理员权限。
 - 单实例：第二个进程连接 `QLocalServer` 发 `activate`，第一个进程收到后按当前状态打开截图或提示。
 
+### 6.1 图标规范
+
+桌面快捷方式、exe、托盘必须使用同一套几何，来源是本机统一图标规范（`E:\AigcWorkbench\scripts\make-icons.py`）：
+
+- 1024 主图：圆角方形，圆角半径 22%，对角线性渐变，左上柔光。
+- 居中白色大写字母，字号 68%，按字形实际包围盒居中；不加取景框、阴影或额外装饰。
+- 同时产出多尺寸 ICO（16/24/32/48/64/128/256）、512/128 PNG 与 SVG，托盘和快捷方式共用 `assets\app.ico`。
+- S截图使用翠绿 `#16A34A → #4ADE80`，与已有 A 紫 / C 橙 / D 蓝 / S 青绿区分；改色只改 `scripts\make_icon.py` 的 `PALETTE`。
+- 托盘状态点由 `icons.state_icon()` 运行时叠加，不画进 `.ico`。
+
 ## 7. 错误处理
 
 - 配置 JSON 损坏：备份为 `config.json.broken-<时间戳>`，使用默认配置。

@@ -26,6 +26,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -Version 0.1.0
 - 微信让位默认开启；托盘在微信运行时不得退出。
 - 钩子线程不得直接操作 QWidget；只能通过 Qt queued signal 回主线程。
 - 高 DPI 导出必须走物理像素裁剪 + `setDevicePixelRatio(1.0)`，否则会退回“只画左上角”的 bug。
+- 图标必须遵循本机统一规范：圆角 22% + 对角渐变 + 居中白色大写字母（字号 68%），不加取景框/阴影；生成入口是 `scripts\make_icon.py`，桌面快捷方式、exe、托盘共用 `assets\app.ico`。
 - 截图数据不得上传；日志不得记录像素内容。
 - 源码进 `src/sshot/`，构建产物进 `dist/`，发布包进 `release/`；这些产物目录已被 `.gitignore` 忽略。
 

@@ -131,7 +131,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install-shortcut.ps1 -Target de
 powershell -ExecutionPolicy Bypass -File scripts\install-shortcut.ps1 -Target exe -StartMenu
 ```
 
-快捷方式名称：**S截图**，图标：`assets\app.ico`（字母 S + 取景框）。
+快捷方式名称：**S截图**，图标：`assets\app.ico`（统一规范：圆角渐变底 + 居中白色大写 S）。
 
 ### 打包发布
 
@@ -281,6 +281,13 @@ effective_enabled = capture_enabled AND NOT (auto_yield AND foreign_running)
 - 主线程：Qt GUI、托盘、截图会话。
 - 钩子线程：键盘事件，只做判定与队列信号。
 - 进程监控：`QTimer` 500ms 轮询（psutil），主线程执行。
+
+### 6.5 图标
+
+- 统一规范来自本机 AIGC 工作台的图标生成器：圆角 22%、对角渐变、白色大写字母、字号 68%。
+- `scripts\make_icon.py` 产出 `assets\app.ico`（16–256 全尺寸）、`app.png`、`app-512.png`、`app-128.png`、`app.svg`。
+- 桌面快捷方式、exe、托盘共用同一张 `app.ico`；托盘状态点只在运行时叠加，不画进图标。
+- S截图配色为翠绿 `#16A34A → #4ADE80`，与已有 A 紫 / C 橙 / D 蓝区分。
 
 ---
 
