@@ -17,6 +17,9 @@ logs/
 screenshots/
 *.log
 
+# CodeGraph 索引
+.codegraph/
+
 # 编辑器
 .vscode/
 .idea/
