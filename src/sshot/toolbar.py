@@ -1,0 +1,158 @@
+"""截图标注工具条。"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QToolButton, QWidget
+
+from .annotations import TOOL_LABELS, Tool
+from .icons import tool_icon
+
+_TOOL_ICONS = {
+    Tool.RECT: "rect",
+    Tool.ELLIPSE: "ellipse",
+    Tool.ARROW: "arrow",
+    Tool.PEN: "pen",
+    Tool.HIGHLIGHT: "highlight",
+    Tool.TEXT: "text",
+    Tool.MOSAIC: "mosaic",
+}
+
+
+class CaptureToolbar(QWidget):
+    tool_selected = Signal(object)
+    undo_requested = Signal()
+    redo_requested = Signal()
+    copy_requested = Signal()
+    save_requested = Signal()
+    pin_requested = Signal()
+    cancel_requested = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setObjectName("CaptureToolbar")
+        self.setStyleSheet(
+            """
+            QWidget#CaptureToolbar {
+                background-color: rgba(28, 29, 34, 246);
+                border: 1px solid rgba(255, 255, 255, 28);
+                border-radius: 10px;
+            }
+            QToolButton {
+                border: none;
+                border-radius: 6px;
+                padding: 3px;
+                background: transparent;
+            }
+            QToolButton:hover { background-color: rgba(255, 255, 255, 26); }
+            QToolButton:pressed { background-color: rgba(255, 255, 255, 42); }
+            QToolButton:checked { background-color: #2563EB; }
+            QToolButton:disabled { opacity: 0.28; }
+            QFrame#Sep { background-color: rgba(255, 255, 255, 24); border: none; }
+            """
+        )
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(7, 5, 7, 5)
+        layout.setSpacing(2)
+        self._group = QButtonGroup(self)
+        self._group.setExclusive(True)
+        self._buttons: dict[Tool, QToolButton] = {}
+
+        for tool in (
+            Tool.RECT,
+            Tool.ELLIPSE,
+            Tool.ARROW,
+            Tool.PEN,
+            Tool.HIGHLIGHT,
+            Tool.TEXT,
+            Tool.MOSAIC,
+        ):
+            button = self._tool_button(
+                _TOOL_ICONS[tool], f"{TOOL_LABELS[tool]}  ({self._shortcut_for(tool)})", checkable=True
+            )
+            button.clicked.connect(lambda checked=False, t=tool: self._on_tool(t))
+            self._group.addButton(button)
+            self._buttons[tool] = button
+            layout.addWidget(button)
+
+        layout.addWidget(self._separator())
+        self._undo = self._action_button("undo", "撤销  (Ctrl+Z)")
+        self._undo.clicked.connect(self.undo_requested)
+        layout.addWidget(self._undo)
+        self._redo = self._action_button("redo", "重做  (Ctrl+Y)")
+        self._redo.clicked.connect(self.redo_requested)
+        layout.addWidget(self._redo)
+        layout.addWidget(self._separator())
+
+        self._pin = self._action_button("pin", "贴到屏幕  (Ctrl+P)")
+        self._pin.clicked.connect(self.pin_requested)
+        layout.addWidget(self._pin)
+        self._save = self._action_button("save", "保存  (Ctrl+S)")
+        self._save.clicked.connect(self.save_requested)
+        layout.addWidget(self._save)
+        self._copy = self._action_button("copy", "复制  (Ctrl+C / Enter)")
+        self._copy.clicked.connect(self.copy_requested)
+        layout.addWidget(self._copy)
+        layout.addWidget(self._separator())
+        self._cancel = self._action_button("close", "取消  (Esc)")
+        self._cancel.clicked.connect(self.cancel_requested)
+        layout.addWidget(self._cancel)
+
+        self.set_undo_enabled(False)
+        self.set_redo_enabled(False)
+
+    @staticmethod
+    def _shortcut_for(tool: Tool) -> str:
+        return {
+            Tool.RECT: "R",
+            Tool.ELLIPSE: "E",
+            Tool.ARROW: "A",
+            Tool.PEN: "P",
+            Tool.HIGHLIGHT: "H",
+            Tool.TEXT: "T",
+            Tool.MOSAIC: "M",
+        }[tool]
+
+    def _tool_button(self, icon_name: str, tooltip: str, checkable: bool = False) -> QToolButton:
+        button = QToolButton(self)
+        button.setIcon(tool_icon(icon_name))
+        button.setIconSize(QSize(20, 20))
+        button.setFixedSize(32, 32)
+        button.setToolTip(tooltip)
+        button.setCheckable(checkable)
+        button.setCursor(Qt.CursorShape.ArrowCursor)
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        return button
+
+    def _action_button(self, icon_name: str, tooltip: str) -> QToolButton:
+        button = self._tool_button(icon_name, tooltip)
+        return button
+
+    def _separator(self) -> QFrame:
+        line = QFrame(self)
+        line.setObjectName("Sep")
+        line.setFrameShape(QFrame.Shape.VLine)
+        line.setFixedWidth(1)
+        line.setFixedHeight(22)
+        return line
+
+    def _on_tool(self, tool: Tool) -> None:
+        self.tool_selected.emit(tool)
+
+    def select_tool(self, tool: Tool | None) -> None:
+        if tool is None:
+            self._group.setExclusive(False)
+            for button in self._buttons.values():
+                button.setChecked(False)
+            self._group.setExclusive(True)
+            return
+        button = self._buttons.get(tool)
+        if button is not None:
+            button.setChecked(True)
+
+    def set_undo_enabled(self, enabled: bool) -> None:
+        self._undo.setEnabled(enabled)
+
+    def set_redo_enabled(self, enabled: bool) -> None:
+        self._redo.setEnabled(enabled)
