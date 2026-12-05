@@ -24,7 +24,7 @@ class ScreenshotTray(QSystemTrayIcon):
         self._reason = GateReason.ACTIVE
         self._foreign: list[str] = []
         self._user_enabled = True
-        self._last_message = ""
+        self._warning = ""
 
         self.menu = QMenu()
         self.menu.setStyleSheet(
@@ -86,7 +86,17 @@ class ScreenshotTray(QSystemTrayIcon):
         self.setIcon(state_icon(reason))
         self._capture.setEnabled(user_enabled)
         self._toggle.setText("暂停截图" if user_enabled else "启用截图")
+        self.set_autostart_checked(autostart_enabled)
+        self._apply_status()
 
+    def set_warning(self, message: str) -> None:
+        """在托盘状态中显示一条低干扰警告；空字符串表示清除。"""
+        self._warning = message.strip()
+        self._apply_status()
+
+    def _apply_status(self) -> None:
+        reason = self._reason
+        foreign = self._foreign
         if reason is GateReason.ACTIVE:
             status = "已启用 · Alt+A 截图"
             tip = f"{APP_NAME} · 已启用（Alt+A）"
@@ -97,12 +107,9 @@ class ScreenshotTray(QSystemTrayIcon):
             names = " / ".join(foreign) if foreign else "微信"
             status = f"已让出 Alt+A · 检测到 {names}"
             tip = f"{APP_NAME} · 已让出（{names} 运行中）"
+
+        if self._warning:
+            status = f"{status} · {self._warning}"
+            tip = f"{tip} · {self._warning}"
         self._status.setText(status)
         self.setToolTip(tip)
-        self.set_autostart_checked(autostart_enabled)
-
-    def notify(self, title: str, message: str, timeout_ms: int = 2500) -> None:
-        if not message or message == self._last_message:
-            return
-        self._last_message = message
-        self.showMessage(title, message, QSystemTrayIcon.MessageIcon.Information, timeout_ms)

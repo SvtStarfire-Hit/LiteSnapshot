@@ -55,8 +55,6 @@ class AppConfig:
     save_dir: str = field(default_factory=lambda: str(default_save_dir()))
     play_sound: bool = True
     show_magnifier: bool = True
-    notify_on_yield: bool = True
-    first_run: bool = True
 
     def __post_init__(self) -> None:
         self.capture_enabled = bool(self.capture_enabled)
@@ -65,8 +63,6 @@ class AppConfig:
         self.save_dir = os.path.expandvars(os.path.expanduser(str(self.save_dir or default_save_dir())))
         self.play_sound = bool(self.play_sound)
         self.show_magnifier = bool(self.show_magnifier)
-        self.notify_on_yield = bool(self.notify_on_yield)
-        self.first_run = bool(self.first_run)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "AppConfig":
@@ -79,8 +75,6 @@ class AppConfig:
             save_dir=str(data.get("save_dir") or base.save_dir),
             play_sound=_as_bool(data.get("play_sound"), base.play_sound),
             show_magnifier=_as_bool(data.get("show_magnifier"), base.show_magnifier),
-            notify_on_yield=_as_bool(data.get("notify_on_yield"), base.notify_on_yield),
-            first_run=_as_bool(data.get("first_run"), base.first_run),
         )
 
     def to_dict(self) -> dict[str, Any]:

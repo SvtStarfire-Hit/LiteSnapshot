@@ -84,27 +84,10 @@ class AppController(QObject):
         )
         try:
             self._hotkey.start()
-        except Exception as exc:
+        except Exception:
             log.exception("全局热键启动失败")
-            QTimer.singleShot(
-                500,
-                lambda: self._tray.notify(
-                    APP_NAME, f"全局热键不可用：{exc}\n可从托盘菜单手动截图。", 5000
-                ),
-            )
+            self._tray.set_warning("热键不可用，请用托盘菜单截图")
 
-        first_run = self._config.first_run
-        if first_run:
-            self._config.first_run = False
-            save_config(self._config)
-            QTimer.singleShot(
-                800,
-                lambda: self._tray.notify(
-                    APP_NAME,
-                    "已启动。按 Alt+A 截图；微信运行时自动让出。",
-                    4500,
-                ),
-            )
         self._refresh_ui()
         log.info("S截图已启动，配置=%s", self._config)
 
@@ -128,7 +111,6 @@ class AppController(QObject):
         if self._quitting or self._session is not None:
             return
         if not self._gate.user_enabled:
-            self._tray.notify(APP_NAME, "截图已暂停，请先在托盘菜单启用。", 2500)
             return
         # 手动点击是明确意图：即使用户让位给微信，也允许主动截图。
         self._start_capture()
@@ -152,7 +134,6 @@ class AppController(QObject):
 
     def _on_capture_message(self, message: str) -> None:
         log.info("%s", message)
-        self._tray.notify(APP_NAME, message, 1800)
 
     def _on_saved(self, path: str) -> None:
         self._last_saved = Path(path)
@@ -174,8 +155,6 @@ class AppController(QObject):
         previous = self._gate.reason
         self._gate.set_foreign(running, names)
         self._refresh_ui()
-        if not self._config.notify_on_yield:
-            return
         current = self._gate.reason
         if (
             running
@@ -184,18 +163,13 @@ class AppController(QObject):
             and previous is not GateReason.YIELDED
             and current is GateReason.YIELDED
         ):
-            label = " / ".join(names) or "微信"
-            self._tray.notify(
-                "已让出 Alt+A",
-                f"检测到 {label} 运行，截图热键已放行；托盘保持运行。",
-                3500,
-            )
+            log.info("检测到 %s，已让出 Alt+A", " / ".join(names) or "微信")
         elif (
             not running
             and previous is GateReason.YIELDED
             and current is GateReason.ACTIVE
         ):
-            self._tray.notify("截图已恢复", "微信已退出，Alt+A 恢复给 S截图。", 3000)
+            log.info("微信已退出，Alt+A 已恢复")
 
     # ------------------------------------------------------------------ 托盘动作
     def toggle_capture(self) -> None:
@@ -206,16 +180,7 @@ class AppController(QObject):
         self._config.capture_enabled = enabled
         save_config(self._config)
         self._refresh_ui()
-        if enabled and self._gate.reason is GateReason.YIELDED:
-            self._tray.notify(
-                APP_NAME, "截图已启用，但检测到微信运行，Alt+A 仍让出。", 3000
-            )
-        else:
-            self._tray.notify(
-                APP_NAME,
-                "截图已启用，Alt+A 可用。" if enabled else "截图已暂停，Alt+A 放行。",
-                2500,
-            )
+        log.info("截图响应已%s", "启用" if enabled else "暂停")
 
     def open_settings(self) -> None:
         if self._settings_open:
@@ -227,7 +192,6 @@ class AppController(QObject):
             self._settings_open = False
         if updated is None:
             return
-        previous = self._gate.reason
         self._config = updated
         save_config(self._config)
         self._gate.set_user_enabled(updated.capture_enabled)
@@ -235,19 +199,12 @@ class AppController(QObject):
         if self._watcher is not None:
             self._watcher.set_names(updated.yield_processes)
         self._refresh_ui()
-        if previous is not self._gate.reason and self._gate.reason is GateReason.YIELDED:
-            self._tray.notify(APP_NAME, "已按新设置让出 Alt+A。", 2500)
         log.info("配置已更新：%s", self._config)
 
     def toggle_autostart(self, checked: bool) -> None:
         if autostart.set_enabled(checked):
-            self._tray.notify(
-                APP_NAME,
-                "已设置开机自启。" if checked else "已取消开机自启。",
-                2200,
-            )
+            log.info("开机自启已%s", "启用" if checked else "关闭")
         else:
-            self._tray.notify(APP_NAME, "开机自启设置失败，请查看日志。", 3000)
             log.error("开机自启设置失败")
         self._refresh_ui()
 
@@ -263,10 +220,9 @@ class AppController(QObject):
         if self._session is not None:
             return
         if self._gate.user_enabled:
-            self._tray.notify(APP_NAME, "S截图已在运行，正在打开截图…", 1800)
             QTimer.singleShot(120, self.manual_capture)
         else:
-            self._tray.notify(APP_NAME, "S截图已在运行（截图当前暂停）。", 2500)
+            log.info("第二实例请求截图，但当前已暂停")
 
     # ------------------------------------------------------------------ 退出
     def shutdown(self) -> None:

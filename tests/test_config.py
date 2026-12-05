@@ -37,3 +37,9 @@ def test_unknown_keys_use_defaults(tmp_path: Path):
     assert config.capture_enabled is False
     assert config.auto_yield is False
     assert config.save_dir
+
+
+def test_legacy_notification_fields_are_ignored():
+    config = AppConfig.from_dict({"notify_on_yield": True, "first_run": True})
+    assert not hasattr(config, "notify_on_yield")
+    assert not hasattr(config, "first_run")

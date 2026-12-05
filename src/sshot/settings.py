@@ -66,10 +66,6 @@ class SettingsDialog(QDialog):
         self._magnifier.setChecked(config.show_magnifier)
         form.addRow(self._magnifier)
 
-        self._notify = QCheckBox("微信让出 / 恢复时显示托盘通知")
-        self._notify.setChecked(config.notify_on_yield)
-        form.addRow(self._notify)
-
         self._sound = QCheckBox("复制或保存成功时播放提示音")
         self._sound.setChecked(config.play_sound)
         form.addRow(self._sound)
@@ -121,7 +117,6 @@ class SettingsDialog(QDialog):
         parts = re.split(r"[,，;；\s]+", self._processes.text().strip())
         self._config.yield_processes = normalize_process_names(parts)
         self._config.show_magnifier = self._magnifier.isChecked()
-        self._config.notify_on_yield = self._notify.isChecked()
         self._config.play_sound = self._sound.isChecked()
         save_dir = self._save_dir.text().strip()
         if save_dir:

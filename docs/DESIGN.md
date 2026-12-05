@@ -46,7 +46,7 @@
 | `annotations.py` | 标注数据模型、撤销/重做、矢量绘制、马赛克像素化 |
 | `geometry.py` | 选区归一化/夹取/移动/缩放、手柄命中、工具栏定位 |
 | `toolbar.py` | 截图工具栏按钮、信号 |
-| `tray.py` | 托盘菜单、状态图标、通知 |
+| `tray.py` | 托盘菜单、状态图标、无弹窗状态提示 |
 | `settings.py` | 设置对话框与配置回写 |
 | `autostart.py` | HKCU Run 读写 |
 | `single_instance.py` | QLocalServer/QLocalSocket 单实例唤醒 |

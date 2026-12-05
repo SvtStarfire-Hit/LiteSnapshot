@@ -58,6 +58,8 @@
 - 开机自启（写入 HKCU Run）
 - 退出
 
+**不弹系统通知。** 运行状态只通过托盘图标右下角状态点、菜单首行文字和鼠标悬停 tooltip 表达；截图成功/保存默认只播放轻提示音（可在设置关闭），不会弹气泡或 Toast。
+
 托盘图标右下角状态点：
 
 - 绿色：截图可用
@@ -73,7 +75,7 @@
 - 截图热键进入“让出”状态：键盘钩子继续监听，但 **Alt+A 直接放行**
 - 微信收到 Alt+A，正常打开微信截图
 - 微信退出后自动恢复
-- 托盘气泡会提示“已让出 Alt+A”
+- 状态点变橙，菜单/tooltip 显示“已让出 Alt+A”，不弹系统通知
 
 实现方式不是 `RegisterHotKey`，而是 `WH_KEYBOARD_LL` 低级键盘钩子：钩子只观察，不注册系统热键，因此不会和微信争抢注册权。让位时返回 `CallNextHookEx`，事件完整交给微信。
 
@@ -198,8 +200,7 @@ release\SShot-0.1.0-win64.sha256.txt
   "yield_processes": ["WeChat.exe", "Weixin.exe"],
   "save_dir": "C:\\Users\\<你>\\Pictures\\S截图",
   "play_sound": true,
-  "show_magnifier": true,
-  "notify_on_yield": true
+  "show_magnifier": true
 }
 ```
 
@@ -209,7 +210,6 @@ release\SShot-0.1.0-win64.sha256.txt
 - `save_dir`：默认保存目录
 - `play_sound`：复制/保存提示音
 - `show_magnifier`：框选时显示放大镜
-- `notify_on_yield`：让位/恢复时弹托盘气泡
 
 ---
 
