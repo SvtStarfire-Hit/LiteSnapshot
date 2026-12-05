@@ -53,7 +53,7 @@ class AppConfig:
     auto_yield: bool = True
     yield_processes: list[str] = field(default_factory=lambda: list(DEFAULT_YIELD_PROCESSES))
     save_dir: str = field(default_factory=lambda: str(default_save_dir()))
-    play_sound: bool = True
+    play_sound: bool = False
     show_magnifier: bool = True
 
     def __post_init__(self) -> None:

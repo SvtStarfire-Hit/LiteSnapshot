@@ -58,7 +58,7 @@
 - 开机自启（写入 HKCU Run）
 - 退出
 
-**不弹系统通知。** 运行状态只通过托盘图标右下角状态点、菜单首行文字和鼠标悬停 tooltip 表达；截图成功/保存默认只播放轻提示音（可在设置关闭），不会弹气泡或 Toast。
+**不弹系统通知。** 运行状态只通过托盘图标右下角状态点、菜单首行文字和鼠标悬停 tooltip 表达；截图成功/保存默认不发声，需要时可在设置打开轻提示音，不会弹气泡或 Toast。
 
 托盘图标右下角状态点：
 
@@ -199,7 +199,7 @@ release\SShot-0.1.0-win64.sha256.txt
   "auto_yield": true,
   "yield_processes": ["WeChat.exe", "Weixin.exe"],
   "save_dir": "C:\\Users\\<你>\\Pictures\\S截图",
-  "play_sound": true,
+  "play_sound": false,
   "show_magnifier": true
 }
 ```
@@ -208,7 +208,7 @@ release\SShot-0.1.0-win64.sha256.txt
 - `auto_yield`：微信运行时自动让出
 - `yield_processes`：让位进程名，可在设置里用逗号/空格分隔
 - `save_dir`：默认保存目录
-- `play_sound`：复制/保存提示音
+- `play_sound`：复制/保存提示音（默认关闭，可在设置打开）
 - `show_magnifier`：框选时显示放大镜
 
 ---
