@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QToolButton, QWidget
 
 from .annotations import TOOL_LABELS, Tool
@@ -34,11 +35,6 @@ class CaptureToolbar(QWidget):
         self.setObjectName("CaptureToolbar")
         self.setStyleSheet(
             """
-            QWidget#CaptureToolbar {
-                background-color: rgba(28, 29, 34, 246);
-                border: 1px solid rgba(255, 255, 255, 28);
-                border-radius: 10px;
-            }
             QToolButton {
                 border: none;
                 border-radius: 6px;
@@ -101,6 +97,19 @@ class CaptureToolbar(QWidget):
 
         self.set_undo_enabled(False)
         self.set_redo_enabled(False)
+
+    def paintEvent(self, event) -> None:  # type: ignore[override]
+        """自绘圆角面板。
+
+        WA_TranslucentBackground 下 QSS 的父级背景不会稳定绘制，
+        工具条会变成“图标浮在截图上”；这里显式画半透明深色底。
+        """
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setPen(QPen(QColor(255, 255, 255, 28), 1.0))
+        painter.setBrush(QColor(28, 29, 34, 246))
+        painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 10, 10)
+        painter.end()
 
     @staticmethod
     def _shortcut_for(tool: Tool) -> str:

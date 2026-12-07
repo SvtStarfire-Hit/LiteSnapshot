@@ -97,8 +97,10 @@ def state_icon(reason: GateReason) -> QIcon:
 
 
 def _icon_base(size: int = 22) -> tuple[QPixmap, QPainter]:
+    # 先按 2 倍物理像素绘制，但不要把 DPR 写进 QPixmap：
+    # QPainter 会再叠加一次 DPR 变换，24 单位画布会被放大 4 倍后裁掉，
+    # 工具栏只剩每个图标的左上角。QIcon 在显示时会自行按 iconSize 缩放。
     pix = QPixmap(size * 2, size * 2)
-    pix.setDevicePixelRatio(2)
     pix.fill(Qt.GlobalColor.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
@@ -172,9 +174,12 @@ def tool_icon(name: str, color: str | QColor = "#E9E9EC", size: int = 22) -> QIc
         p.drawRect(QRectF(8, 4, 8, 5))
         p.drawRoundedRect(QRectF(7, 13, 10, 7), 1.2, 1.2)
     elif name == "pin":
-        p.drawEllipse(QRectF(6, 4, 9, 9))
-        p.drawLine(QPointF(12, 12), QPointF(19, 20))
-        p.drawLine(QPointF(4, 9), QPointF(9, 4))
+        # 图钉：圆头 + 横帽 + 收窄的针身 + 针尖，避免被看成放大镜。
+        p.drawEllipse(QRectF(8.5, 3.0, 7.0, 7.0))
+        p.drawLine(QPointF(8.5, 10.0), QPointF(15.5, 10.0))
+        p.drawLine(QPointF(9.5, 10.0), QPointF(11.8, 16.0))
+        p.drawLine(QPointF(14.5, 10.0), QPointF(12.2, 16.0))
+        p.drawLine(QPointF(12.0, 16.0), QPointF(9.0, 21.0))
     elif name == "close":
         p.drawLine(QPointF(6, 6), QPointF(18, 18))
         p.drawLine(QPointF(18, 6), QPointF(6, 18))
