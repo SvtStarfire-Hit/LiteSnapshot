@@ -25,6 +25,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -Version 0.1.0
 - 不要用 `RegisterHotKey` 注册 `Alt+A`；必须保留 `WH_KEYBOARD_LL` + 自动让位方案，否则会和微信争抢。
 - 微信让位默认开启；托盘在微信运行时不得退出。
 - 禁止使用系统通知（`QSystemTrayIcon.showMessage` / Toast / 托盘气泡）；状态只用托盘图标、菜单文字和 tooltip 表达。
+- 截图工具条是 `Qt.Tool` 非活动窗口，必须保留 `WA_AlwaysShowToolTips`，否则悬停 tooltip 会被 Windows 吞掉。
 - 钩子线程不得直接操作 QWidget；只能通过 Qt queued signal 回主线程。
 - 高 DPI 导出必须走物理像素裁剪 + `setDevicePixelRatio(1.0)`，否则会退回“只画左上角”的 bug。
 - 图标必须遵循本机统一规范：圆角 22% + 对角渐变 + 居中白色大写字母（字号 68%），不加取景框/阴影；生成入口是 `scripts\make_icon.py`，桌面快捷方式、exe、托盘共用 `assets\app.ico`。

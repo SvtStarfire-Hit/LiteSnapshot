@@ -9,6 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
+from sshot.annotations import Tool
 from sshot.icons import _icon_base
 from sshot.toolbar import CaptureToolbar
 
@@ -37,3 +38,14 @@ def test_toolbar_draws_opaque_panel_under_translucent_window() -> None:
     image = toolbar.grab().toImage()
     # 左边缘中部是圆角面板内部，不应全透明。
     assert image.pixelColor(2, image.height() // 2).alpha() >= 200
+
+
+def test_toolbar_exposes_descriptive_tooltips() -> None:
+    """工具条是非活动 Qt.Tool，必须允许非活动窗口显示 tooltip。"""
+    QApplication.instance() or QApplication([])
+    toolbar = CaptureToolbar()
+    assert toolbar.testAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
+    assert toolbar._buttons[Tool.RECT].toolTip() == "矩形框选标注 (R)"
+    assert "复制到剪贴板" in toolbar._copy.toolTip()
+    assert "贴到屏幕" in toolbar._pin.toolTip()
+    assert "取消本次截图" in toolbar._cancel.toolTip()

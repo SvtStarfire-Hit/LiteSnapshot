@@ -6,7 +6,7 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QToolButton, QWidget
 
-from .annotations import TOOL_LABELS, Tool
+from .annotations import Tool
 from .icons import tool_icon
 
 _TOOL_ICONS = {
@@ -17,6 +17,16 @@ _TOOL_ICONS = {
     Tool.HIGHLIGHT: "highlight",
     Tool.TEXT: "text",
     Tool.MOSAIC: "mosaic",
+}
+
+_TOOL_TIPS = {
+    Tool.RECT: "矩形框选标注",
+    Tool.ELLIPSE: "椭圆框选标注",
+    Tool.ARROW: "箭头指向标注",
+    Tool.PEN: "自由画笔",
+    Tool.HIGHLIGHT: "荧光笔高亮",
+    Tool.TEXT: "添加文字",
+    Tool.MOSAIC: "马赛克打码",
 }
 
 
@@ -32,6 +42,9 @@ class CaptureToolbar(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        # 工具条是 Qt.Tool + WindowDoesNotAcceptFocus，不会成为活动窗口；
+        # 不设这个属性时 Windows 会吞掉 QToolTip，鼠标悬停看不到说明。
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
         self.setObjectName("CaptureToolbar")
         self.setStyleSheet(
             """
@@ -65,7 +78,9 @@ class CaptureToolbar(QWidget):
             Tool.MOSAIC,
         ):
             button = self._tool_button(
-                _TOOL_ICONS[tool], f"{TOOL_LABELS[tool]}  ({self._shortcut_for(tool)})", checkable=True
+                _TOOL_ICONS[tool],
+                f"{_TOOL_TIPS[tool]} ({self._shortcut_for(tool)})",
+                checkable=True,
             )
             button.clicked.connect(lambda checked=False, t=tool: self._on_tool(t))
             self._group.addButton(button)
@@ -73,25 +88,25 @@ class CaptureToolbar(QWidget):
             layout.addWidget(button)
 
         layout.addWidget(self._separator())
-        self._undo = self._action_button("undo", "撤销  (Ctrl+Z)")
+        self._undo = self._action_button("undo", "撤销上一步 (Ctrl+Z)")
         self._undo.clicked.connect(self.undo_requested)
         layout.addWidget(self._undo)
-        self._redo = self._action_button("redo", "重做  (Ctrl+Y)")
+        self._redo = self._action_button("redo", "重做 (Ctrl+Y)")
         self._redo.clicked.connect(self.redo_requested)
         layout.addWidget(self._redo)
         layout.addWidget(self._separator())
 
-        self._pin = self._action_button("pin", "贴到屏幕  (Ctrl+P)")
+        self._pin = self._action_button("pin", "贴到屏幕，保持置顶 (Ctrl+P)")
         self._pin.clicked.connect(self.pin_requested)
         layout.addWidget(self._pin)
-        self._save = self._action_button("save", "保存  (Ctrl+S)")
+        self._save = self._action_button("save", "保存为图片 (Ctrl+S)")
         self._save.clicked.connect(self.save_requested)
         layout.addWidget(self._save)
-        self._copy = self._action_button("copy", "复制  (Ctrl+C / Enter)")
+        self._copy = self._action_button("copy", "复制到剪贴板 (Ctrl+C / Enter)")
         self._copy.clicked.connect(self.copy_requested)
         layout.addWidget(self._copy)
         layout.addWidget(self._separator())
-        self._cancel = self._action_button("close", "取消  (Esc)")
+        self._cancel = self._action_button("close", "取消本次截图 (Esc)")
         self._cancel.clicked.connect(self.cancel_requested)
         layout.addWidget(self._cancel)
 
@@ -129,6 +144,7 @@ class CaptureToolbar(QWidget):
         button.setIconSize(QSize(20, 20))
         button.setFixedSize(32, 32)
         button.setToolTip(tooltip)
+        button.setToolTipDuration(4000)
         button.setCheckable(checkable)
         button.setCursor(Qt.CursorShape.ArrowCursor)
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
