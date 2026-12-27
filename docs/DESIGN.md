@@ -153,7 +153,7 @@ effective_enabled = capture_enabled AND NOT (auto_yield AND foreign_running)
 
 ### 6.1 图标规范
 
-桌面快捷方式、exe、托盘必须使用同一套几何，来源是本机统一图标规范（`E:\AigcWorkbench\scripts\make-icons.py`）：
+桌面快捷方式、exe、托盘必须使用同一套几何，统一图标规范如下：
 
 - 1024 主图：圆角方形，圆角半径 22%，对角线性渐变，左上柔光。
 - 居中白色大写字母，字号 68%，按字形实际包围盒居中；不加取景框、阴影或额外装饰。

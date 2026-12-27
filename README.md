@@ -1,12 +1,14 @@
 # S截图（SShot）
 
+> 项目仓库：<https://github.com/SvtStarfire-Hit/LiteSnapshot> · 发布包下载：<https://github.com/SvtStarfire-Hit/LiteSnapshot/releases/latest>
+
 一个面向 Windows 的轻量截图工具：**Alt+A 全局截图**，能力对标微信截图，并在微信运行时**自动让出 Alt+A**，托盘常驻、不退出、不争抢。
 
 - 产品名：S截图
 - 内部名 / 进程名：`SShot`
 - 版本：0.1.0
 - 技术栈：Python 3.10+ / PySide6（Qt 6）/ psutil
-- 许可证：个人使用项目，未指定开源许可证
+- 许可证：Apache License 2.0（见 [LICENSE](LICENSE)）
 
 > 设计目标：**随时按 Alt+A 就能截，微信在运行时把 Alt+A 还给微信。** 截图数据只在本机处理，不上传。
 
@@ -88,7 +90,8 @@
 ### 开发运行
 
 ```powershell
-cd E:\DeepSeekHarness\projects\snapshot-tool
+git clone https://github.com/SvtStarfire-Hit/LiteSnapshot.git
+cd LiteSnapshot
 powershell -ExecutionPolicy Bypass -File scripts\setup-dev.ps1
 .venv\Scripts\python.exe run_dev.py
 ```
@@ -216,7 +219,7 @@ release\SShot-0.1.0-win64.sha256.txt
 ## 5. 项目结构
 
 ```text
-snapshot-tool/
+LiteSnapshot/
 ├─ SShot.pyw                  # 无控制台入口（快捷方式/打包入口）
 ├─ run_dev.py                 # 开发入口（带控制台）
 ├─ run_dev.pyw                # 开发入口（无控制台）
@@ -284,7 +287,7 @@ effective_enabled = capture_enabled AND NOT (auto_yield AND foreign_running)
 
 ### 6.5 图标
 
-- 统一规范来自本机 AIGC 工作台的图标生成器：圆角 22%、对角渐变、白色大写字母、字号 68%。
+- 统一图标规范：圆角 22%、对角渐变、白色大写字母、字号 68%。
 - `scripts\make_icon.py` 产出 `assets\app.ico`（16–256 全尺寸）、`app.png`、`app-512.png`、`app-128.png`、`app.svg`。
 - 桌面快捷方式、exe、托盘共用同一张 `app.ico`；托盘状态点只在运行时叠加，不画进图标。
 - S截图配色为翠绿 `#16A34A → #4ADE80`，与已有 A 紫 / C 橙 / D 蓝区分。
@@ -359,3 +362,9 @@ effective_enabled = capture_enabled AND NOT (auto_yield AND foreign_running)
 - `docs\PRD.md`：产品需求与验收标准
 - `docs\DESIGN.md`：架构、数据流、线程、坐标、测试
 - `docs\adr\ADR-0001-hotkey-and-auto-yield.md`：为什么用低级钩子 + 自动让位
+
+---
+
+## 13. 许可证
+
+本项目基于 [Apache License 2.0](LICENSE) 开源。
